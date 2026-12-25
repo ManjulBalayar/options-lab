@@ -1,4 +1,4 @@
-from contracts import CONTRACTS, POSITIONS
+from catalog.contracts import CONTRACTS
 
 def valid_contract(contract):
     required_keys = ["id", "stock", "option", "strike", "expiration_date", "multiplier"]
@@ -53,20 +53,6 @@ def valid_position(position):
         raise ValueError("premium must be 0 or greater")
     
     return True
-
-for contract in CONTRACTS:
-    try:
-        valid_contract(contract)
-        print("Valid contract", contract["id"])
-    except ValueError as error:
-        print("Invalid contract", contract.get("id"), error)
-        
-for position in POSITIONS:
-    try:
-        valid_position(position)
-        print("Valid position", position["contract_id"])
-    except ValueError as error:
-        print("Invalid position", position.get("contract_id"), error)
 
 
 
