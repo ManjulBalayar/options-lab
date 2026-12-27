@@ -1,20 +1,11 @@
-from catalog.compute_cash import cash_amount, cash_premium, compute_payoff, compute_profit
+from catalog.compute_cash import cash_amount, cash_premium, compute_breakeven, compute_max_profit, compute_max_loss, compute_payoff, compute_profit
 from catalog.contracts import POSITIONS, CONTRACTS
 from catalog.validator import valid_contract, valid_position
 
-CHECKS = [
-    {"side": "long", "option": "call", "strike": 100, "premium": 5, "expiration_price": 110, "quantity": 1},
-    {"side": "long", "option": "call", "strike": 100, "premium": 5, "expiration_price": 90, "quantity": 1},
-    {"side": "long", "option": "call", "strike": 100, "premium": 5, "expiration_price": 100, "quantity": 1},
-    {"side": "short", "option": "call", "strike": 100, "premium": 5, "expiration_price": 110, "quantity": 1},
-    {"side": "long", "option": "put", "strike": 100, "premium": 4, "expiration_price": 90, "quantity": 1},
-    {"side": "short", "option": "put", "strike": 100, "premium": 4, "expiration_price": 90, "quantity": 1},
-    {"side": "long", "option": "call", "strike": 100, "premium": 5, "expiration_price": 110, "quantity": 3},
-]
 
 def match_pair(contracts, positions):
     matched_pairs = []
-    
+
     for contract in contracts:
         for position in positions:
             if contract["id"] == position["contract_id"]:
@@ -22,18 +13,11 @@ def match_pair(contracts, positions):
                     "contract": contract,
                     "position": position
                 })
-    
+
     return matched_pairs
 
-def print_result(side, option, strike, expiration_price, quantity, payoff, profit_per_share, cash_payoff, cash_profit):
-    print(
-        f"{side} {option} K={strike:.0f} ST={expiration_price:.0f} qty={quantity}: "
-        f"payoff {payoff:.2f}, profit/share {profit_per_share:.2f}, "
-        f"cash payoff {cash_payoff:.2f}, cash profit {cash_profit:.2f}"
-    )
 
-
-def main(expiration_price=100, multiplier=100):
+def main(expiration_price=100):
     valid_pos = []
     valid_con = []
 
@@ -51,26 +35,6 @@ def main(expiration_price=100, multiplier=100):
         except ValueError as error:
             print("Invalid position", position.get("contract_id"), error)
 
-    print("Checklist:")
-    for check in CHECKS:
-        payoff = compute_payoff(check["side"], check["option"], check["expiration_price"], check["strike"])
-        profit_per_share, cash_profit = compute_profit(
-            check["side"], payoff, check["premium"], multiplier, check["quantity"]
-        )
-        cash_payoff = cash_amount(payoff, multiplier, check["quantity"])
-        print_result(
-            check["side"],
-            check["option"],
-            check["strike"],
-            check["expiration_price"],
-            check["quantity"],
-            payoff,
-            profit_per_share,
-            cash_payoff,
-            cash_profit,
-        )
-
-    print("Catalog:")
     matched_pairs = match_pair(valid_con, valid_pos)
 
     for pair in matched_pairs:
@@ -78,8 +42,6 @@ def main(expiration_price=100, multiplier=100):
         position = pair["position"]
 
         cash, action = cash_premium(contract, position)
-        print(f"{position['contract_id']}: {action} {cash:.2f}")
-
         payoff = compute_payoff(
             position["side"], contract["option"], expiration_price, contract["strike"]
         )
@@ -91,17 +53,41 @@ def main(expiration_price=100, multiplier=100):
             position["quantity"],
         )
         cash_payoff = cash_amount(payoff, contract["multiplier"], position["quantity"])
-        print_result(
+        
+        # calculate breakeven & max PnL
+        breakeven = compute_breakeven(
+            contract["option"], 
+            contract["strike"], 
+            position["premium"]
+        )
+        
+        max_profit_per_share, max_profit = compute_max_profit(
             position["side"],
             contract["option"],
             contract["strike"],
-            expiration_price,
-            position["quantity"],
-            payoff,
-            profit_per_share,
-            cash_payoff,
-            cash_profit,
+            position["premium"],
+            contract["multiplier"],
+            position["quantity"]
         )
+        
+        max_loss_per_share, max_loss = compute_max_loss(
+            position["side"],
+            contract["option"],
+            contract["strike"],
+            position["premium"],
+            contract["multiplier"],
+            position["quantity"]
+        )
+
+        print(
+            f"{position['contract_id']} {position['side']} {contract['option']} "
+            f"K={contract['strike']:.0f} ST={expiration_price:.0f} qty={position['quantity']}: "
+            f"{action} {cash:.2f}, payoff: {payoff:.2f}, profit/share: {profit_per_share:.2f}, "
+            f"cash payoff: {cash_payoff:.2f}, cash profit: {cash_profit:.2f}, "
+            f"breakeven: {breakeven}, max profit/share: {max_profit_per_share}, max profit: {max_profit}, "
+            f"max loss/share: {max_loss_per_share}, max loss: {max_loss}"
+        )
+
 
 if __name__ == "__main__":
     main()
