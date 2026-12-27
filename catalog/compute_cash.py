@@ -1,3 +1,4 @@
+
 def cash_premium(contract, position):
     side = position["side"]
     quantity = position["quantity"]
@@ -37,8 +38,51 @@ def compute_profit(side, payoff, premium, multiplier, quantity):
     elif side == "short":
         profit_per_share = premium + payoff
     else:
-        raise ValueError("Error, must be long or short")
+        raise ValueError("Error, must be long or short position.")
 
     cash_profit = cash_amount(profit_per_share, multiplier, quantity)
     return profit_per_share, cash_profit
+
+def compute_breakeven(option, strike, premium):
+    if option == "call":
+        breakeven = strike + premium
+    elif option == "put":
+        breakeven = strike - premium
+    else:
+        raise ValueError("Error, must be call or put option.")
+    return breakeven
+
+def compute_max_profit(side, option, strike, premium, multiplier, quantity):
+    if side == "long" and option == "call":
+        profit_per_share = "unlimited"
+        max_profit = "unlimited"
+    elif side == "short" and option == "call":
+        profit_per_share = premium
+        max_profit = cash_amount(premium, multiplier, quantity)
+    elif side == "long" and option == "put":
+        profit_per_share = strike - premium
+        max_profit = cash_amount(profit_per_share, multiplier, quantity)
+    elif side == "short" and option == "put":
+        profit_per_share = premium
+        max_profit = cash_amount(premium, multiplier, quantity)
+    else:
+        raise ValueError("side must be long or short and option must be call or put")
+    return profit_per_share, max_profit
+
+def compute_max_loss(side, option, strike, premium, multiplier, quantity):
+    if side == "long" and option == "call":
+        loss_per_share = premium
+        max_loss = cash_amount(premium, multiplier, quantity)
+    elif side == "short" and option == "call":
+        loss_per_share = "unlimited"
+        max_loss = "unlimited"
+    elif side == "long" and option == "put":
+        loss_per_share = premium
+        max_loss = cash_amount(premium, multiplier, quantity)
+    elif side == "short" and option == "put":
+        loss_per_share = strike - premium
+        max_loss = cash_amount(loss_per_share, multiplier, quantity)
+    else:
+        raise ValueError("side must be long or short and option must be call or put")
+    return loss_per_share, max_loss
 
