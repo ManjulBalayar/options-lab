@@ -1,3 +1,4 @@
+from catalog.moneyness import compute_extrinsic_value, compute_intrinsic_value, compute_moneyness
 from catalog.compute_cash import cash_amount, cash_premium, compute_breakeven, compute_max_profit, compute_max_loss, compute_payoff, compute_profit
 from catalog.contracts import POSITIONS, CONTRACTS
 from catalog.validator import valid_contract, valid_position
@@ -78,14 +79,35 @@ def main(expiration_price=100):
             contract["multiplier"],
             position["quantity"]
         )
+        
+        # calculate moneyness, intrinsic value, and extrinsic value
+        current_price = contract["current_price"]
+
+        moneyness_val = compute_moneyness(
+            contract["option"],
+            current_price,
+            contract["strike"]
+        )
+
+        intrinsic_value = compute_intrinsic_value(
+            contract["option"],
+            current_price,
+            contract["strike"]
+        )
+
+        extrinsic_value = compute_extrinsic_value(
+            position["premium"], 
+            intrinsic_value
+        )
 
         print(
             f"{position['contract_id']} {position['side']} {contract['option']} "
-            f"K={contract['strike']:.0f} ST={expiration_price:.0f} qty={position['quantity']}: "
+            f"S={current_price:.0f} K={contract['strike']:.0f} ST={expiration_price:.0f} qty={position['quantity']}: "
             f"{action} {cash:.2f}, payoff: {payoff:.2f}, profit/share: {profit_per_share:.2f}, "
             f"cash payoff: {cash_payoff:.2f}, cash profit: {cash_profit:.2f}, "
             f"breakeven: {breakeven}, max profit/share: {max_profit_per_share}, max profit: {max_profit}, "
-            f"max loss/share: {max_loss_per_share}, max loss: {max_loss}"
+            f"max loss/share: {max_loss_per_share}, max loss: {max_loss}, "
+            f"moneyness: {moneyness_val}, intrinsic value: {intrinsic_value}, extrinsic value: {extrinsic_value:.2f}"
         )
 
 

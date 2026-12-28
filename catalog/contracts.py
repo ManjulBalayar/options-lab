@@ -8,6 +8,7 @@ CONTRACTS = [
         "strike": 190,
         "expiration_date": date(2027, 1, 16),
         "multiplier": 100,
+        "current_price": 188,
     },
     {
         "id": 102,
@@ -16,6 +17,7 @@ CONTRACTS = [
         "strike": 140,
         "expiration_date": date(2027, 1, 16),
         "multiplier": 100,
+        "current_price": 135,
     },
     {
         "id": 103,
@@ -24,6 +26,7 @@ CONTRACTS = [
         "strike": 292,
         "expiration_date": date(2027, 1, 16),
         "multiplier": 100,
+        "current_price": 300,
     },
     {
         "id": 105,
@@ -32,6 +35,7 @@ CONTRACTS = [
         "strike": 200,
         "expiration_date": date(2027, 1, 16),
         "multiplier": 100,
+        "current_price": 198,
     },
     {
         "id": 106,
@@ -40,6 +44,7 @@ CONTRACTS = [
         "strike": 400,
         "expiration_date": date(2027, 1, 16),
         "multiplier": 100,
+        "current_price": 400,
     },
 ]
 

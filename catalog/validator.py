@@ -1,7 +1,7 @@
 from catalog.contracts import CONTRACTS
 
 def valid_contract(contract):
-    required_keys = ["id", "stock", "option", "strike", "expiration_date", "multiplier"]
+    required_keys = ["id", "stock", "option", "strike", "expiration_date", "multiplier", "current_price"]
     
     for key in required_keys:
         if key not in contract:
@@ -15,6 +15,8 @@ def valid_contract(contract):
         raise ValueError("strike must be greater than 0")
     if contract["multiplier"] <= 0:
         raise ValueError("multiplier must be greater than 0")
+    if contract["current_price"] <= 0:
+        raise ValueError("current price must be greater than 0")
     
     return True
 
